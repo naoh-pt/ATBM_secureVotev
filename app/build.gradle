@@ -1,0 +1,67 @@
+plugins {
+    id 'com.android.application'
+}
+
+def validateOrigin = { String origin, String setting, String scheme, Set allowedHosts ->
+    if (origin == null) {
+        return null
+    }
+    def apiUri
+    try {
+        apiUri = new URI(origin)
+    } catch (URISyntaxException exception) {
+        throw new GradleException("${setting} phải là địa chỉ gốc ${scheme} hợp lệ.", exception)
+    }
+    if (apiUri.scheme != scheme || !apiUri.host || apiUri.rawUserInfo != null || apiUri.rawQuery != null ||
+            apiUri.rawFragment != null || !(apiUri.rawPath in ['', '/']) || apiUri.port == 0 || apiUri.port > 65535 ||
+            (allowedHosts && !allowedHosts.contains(apiUri.host))) {
+        def hosts = allowedHosts ? " với máy chủ ${allowedHosts.join(' hoặc ')}" : ''
+        throw new GradleException("${setting} phải là địa chỉ gốc ${scheme}${hosts}.")
+    }
+    return origin.replaceFirst('/$', '')
+}
+
+def configuredApiBaseUrl = validateOrigin(providers.gradleProperty('secureVoteApiBaseUrl').orNull,
+        'secureVoteApiBaseUrl', 'https', [] as Set)
+def debugApiBaseUrl = validateOrigin(providers.gradleProperty('secureVoteDebugApiBaseUrl').orNull,
+        'secureVoteDebugApiBaseUrl', 'http', ['10.0.2.2', '127.0.0.1'] as Set)
+def expectedSignerSha256 = providers.gradleProperty('secureVoteExpectedSignerSha256').getOrElse('')
+if (expectedSignerSha256 && !(expectedSignerSha256 ==~ /[0-9a-fA-F]{64}/)) {
+    throw new GradleException('secureVoteExpectedSignerSha256 phải có 64 ký tự hex, không có dấu phân cách.')
+}
+
+android {
+    namespace 'vn.securevote'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'vn.securevote.v2'
+        minSdk 28
+        targetSdk 36
+        versionCode 9
+        versionName '2.7.0'
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    buildTypes {
+        debug {
+            buildConfigField 'String', 'API_BASE_URL', '"' + (debugApiBaseUrl ?: configuredApiBaseUrl ?: 'http://10.0.2.2:8001') + '"'
+            buildConfigField 'String', 'EXPECTED_SIGNER_SHA256', '""'
+        }
+        release {
+            buildConfigField 'String', 'API_BASE_URL', '"' + (configuredApiBaseUrl ?: 'https://vote.example.invalid') + '"'
+            buildConfigField 'String', 'EXPECTED_SIGNER_SHA256', '"' + expectedSignerSha256.toLowerCase(Locale.ROOT) + '"'
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}

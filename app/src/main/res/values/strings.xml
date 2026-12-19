@@ -1,0 +1,16 @@
+<resources>
+    <string name="app_name">Hòm phiếu V2</string>
+    <string name="show_password">Hiện</string>
+    <string name="hide_password">Ẩn</string>
+    <string name="no_voters_selected">Đã chọn 0 cử tri</string>
+    <string name="use_voter_portrait">Dùng ảnh hồ sơ làm ảnh ứng viên công khai nếu không chọn ảnh khác</string>
+    <string name="identity_verified">Đã xác minh danh tính qua kênh đáng tin cậy</string>
+    <string name="portrait_ready">Đã chọn ảnh</string>
+    <string name="portrait_replace">Đổi ảnh chân dung</string>
+    <string name="portrait_required">Chọn một ảnh chân dung để tiếp tục.</string>
+    <string name="identity_photo_ready">Đã chọn ảnh căn cước.</string>
+    <string name="identity_photo_replace">Đổi ảnh căn cước</string>
+    <string name="identity_photo_required">Hãy chọn một ảnh căn cước.</string>
+    <string name="candidate_position">Vị trí %1$s</string>
+    <string name="choose_candidate_position">Chọn vị trí ứng cử</string>
+</resources>

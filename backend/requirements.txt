@@ -1,0 +1,6 @@
+cryptography==51.0.1
+fastapi==0.135.3
+pillow==12.3.0; python_version < "3.11"
+pillow==13.0.0; python_version >= "3.11"
+pycryptodome==3.23.0
+uvicorn==0.44.0
